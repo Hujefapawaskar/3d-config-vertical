@@ -1,0 +1,8 @@
+# Upload only what the build needs.
+node_modules
+dist
+artifacts
+_model_extract
+docs
+*.zip
+*.pdf

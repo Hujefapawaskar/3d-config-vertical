@@ -8,7 +8,7 @@ cart. It runs standalone or embedded in a storefront through an iframe.
 Built with **React 19 + TypeScript**, **three.js / React Three Fiber**, **Konva**, **Tailwind CSS v4**,
 **GSAP**, **zustand**, **zod** and **jsPDF**.
 
-**Live demo:** https://YOUR-DEPLOYMENT-URL · storefront embed demo: https://YOUR-DEPLOYMENT-URL/embed-demo.html
+**Live demo:** https://3d-config-vertical.vercel.app · storefront embed demo: https://3d-config-vertical.vercel.app/embed-demo.html
 
 ![The design step: the 2D editor of the selected panel next to the live 3D preview](docs/screenshots/ui-desktop-design.png)
 

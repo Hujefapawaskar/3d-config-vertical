@@ -20,3 +20,8 @@ Thumbs.db
 *.pdf
 _model_extract/
 artifacts/
+
+# Vercel CLI (project link and pulled environment)
+.vercel
+.env*
+!.env.example
