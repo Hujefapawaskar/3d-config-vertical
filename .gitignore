@@ -1,0 +1,22 @@
+# dependencies & build output
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+# local env
+.env.local
+.env.*.local
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# test brief inputs (kept out of the repository)
+*.zip
+*.pdf
+_model_extract/
+artifacts/

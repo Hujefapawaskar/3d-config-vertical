@@ -1,0 +1,6 @@
+dist
+node_modules
+public
+_model_extract
+src/products/**/print-zones/*.json
+package-lock.json

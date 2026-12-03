@@ -1,0 +1,29 @@
+/*
+ * Self-hosted web fonts (@fontsource): the UI font plus every font offered in the design
+ * tools. Bundling them (instead of a font CDN) makes canvas text identical in the editor,
+ * the 3D texture and the PDF – online, offline and inside a storefront iframe.
+ * Keep this list in sync with `design.fonts` of the product definitions.
+ */
+
+/* UI */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/inter/900.css';
+
+/* Design fonts */
+@import '@fontsource/montserrat/400.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
+@import '@fontsource/montserrat/800.css';
+@import '@fontsource/oswald/400.css';
+@import '@fontsource/oswald/700.css';
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource/roboto-slab/400.css';
+@import '@fontsource/roboto-slab/700.css';
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/400-italic.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/playfair-display/700-italic.css';
+@import '@fontsource/pacifico/400.css';

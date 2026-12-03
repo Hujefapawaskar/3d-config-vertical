@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Custom Canopy Tent · Northwind Outdoor Supply (embed demo)</title>
+    <meta
+      name="description"
+      content="Demo storefront product page that embeds the canopy tent configurator with embed.js."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      /* A fictional storefront with its own look, so the embedded configurator's frame is easy to see. */
+      :root {
+        --bg: #f7f5f0;
+        --surface: #ffffff;
+        --ink: #1d2521;
+        --muted: #59645e;
+        --subtle: #87918b;
+        --line: #e4e0d7;
+        --brand: #2d5a45;
+        --brand-strong: #224536;
+        --brand-soft: #e7efe9;
+        --hidden-bg: #fdf3e1;
+        --hidden-ink: #85550b;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgb(29 37 33 / 6%), 0 10px 30px -18px rgb(29 37 33 / 35%);
+        --serif: Georgia, 'Times New Roman', serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color-scheme: light;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+      }
+
+      code {
+        font: 0.86em/1.4 var(--mono);
+        background: rgb(29 37 33 / 6%);
+        padding: 0.1em 0.35em;
+        border-radius: 5px;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+
+      .container {
+        width: min(1600px, 100%);
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: 12px;
+        top: -48px;
+        z-index: 10;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: var(--ink);
+        color: #fff;
+      }
+
+      .skip-link:focus {
+        top: 12px;
+      }
+
+      /* Header --------------------------------------------------------------------------- */
+      .announcement {
+        margin: 0;
+        padding: 7px 16px;
+        background: var(--brand-strong);
+        color: #e9f1ec;
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .announcement code {
+        background: rgb(255 255 255 / 12%);
+        color: #fff;
+      }
+
+      .site-header {
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        height: 68px;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font: 700 21px/1 var(--serif);
+        letter-spacing: -0.01em;
+        color: var(--brand-strong);
+      }
+
+      .logo small {
+        display: block;
+        margin-top: 3px;
+        font: 600 10px/1 ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .main-nav {
+        display: flex;
+        gap: 24px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .main-nav a {
+        padding: 6px 0;
+        border-bottom: 2px solid transparent;
+        text-decoration: none;
+        color: var(--muted);
+      }
+
+      .main-nav a:hover,
+      .main-nav a[aria-current='page'] {
+        color: var(--ink);
+        border-color: var(--brand);
+      }
+
+      .cart-button {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 8px 7px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .cart-button:hover {
+        border-color: var(--brand);
+      }
+
+      .cart-count {
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--brand);
+        color: #fff;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Product intro -------------------------------------------------------------------- */
+      .breadcrumbs ol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 13px;
+        color: var(--subtle);
+      }
+
+      .breadcrumbs li + li::before {
+        content: '/';
+        margin-right: 6px;
+      }
+
+      .breadcrumbs a {
+        text-decoration: none;
+        color: var(--muted);
+      }
+
+      .product-intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 20px 48px;
+        margin: 14px 0 22px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--brand);
+      }
+
+      h1 {
+        margin: 0;
+        font: 700 clamp(28px, 3.2vw, 40px) / 1.1 var(--serif);
+        letter-spacing: -0.02em;
+      }
+
+      .lead {
+        max-width: 68ch;
+        margin: 8px 0 12px;
+        font-size: 16px;
+        color: var(--muted);
+      }
+
+      .perks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .perks li {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand-strong);
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .price-card {
+        min-width: 250px;
+        padding: 14px 20px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .price-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--subtle);
+      }
+
+      .price {
+        display: block;
+        margin: 2px 0;
+        font: 700 30px/1.2 var(--serif);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .price-note {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .is-updated {
+        animation: flash 0.9s ease-out;
+      }
+
+      @keyframes flash {
+        from {
+          background: var(--brand-soft);
+        }
+      }
+
+      /* Configurator ---------------------------------------------------------------------- */
+      .configurator-card {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      /* Behind the scenes ------------------------------------------------------------------ */
+      .behind {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        gap: 24px;
+        margin: 28px 0 48px;
+      }
+
+      h2 {
+        margin: 0;
+        font: 700 20px/1.25 var(--serif);
+      }
+
+      .steps {
+        display: grid;
+        gap: 10px;
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+
+      .steps li {
+        position: relative;
+        padding-left: 36px;
+        color: var(--muted);
+        counter-increment: step;
+      }
+
+      .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: 0;
+        top: 1px;
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand-strong);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .steps strong {
+        color: var(--ink);
+      }
+
+      .card {
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+
+      .card h3 {
+        margin: 0;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .log-list {
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 12px;
+      }
+
+      .log-list li {
+        display: grid;
+        grid-template-columns: auto 5.5em minmax(0, 1fr);
+        gap: 10px;
+        align-items: baseline;
+        padding: 5px 0;
+        border-bottom: 1px dashed var(--line);
+      }
+
+      .log-time {
+        color: var(--subtle);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .log-summary {
+        overflow-wrap: anywhere;
+        color: var(--muted);
+      }
+
+      .log-empty {
+        margin: 8px 0 0;
+        font-size: 13px;
+        color: var(--subtle);
+      }
+
+      .site-footer {
+        padding: 28px 0 36px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--subtle);
+      }
+
+      /* Cart drawer: the theme's own mini cart, opened after an add ------------------------- */
+      .mini-cart {
+        width: min(440px, 100%);
+        max-width: 100%;
+        height: 100%;
+        max-height: 100%;
+        margin: 0 0 0 auto;
+        padding: 0;
+        border: 0;
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: -20px 0 50px -30px rgb(29 37 33 / 60%);
+        transform: translateX(100%);
+        transition:
+          transform 0.32s ease,
+          overlay 0.32s allow-discrete,
+          display 0.32s allow-discrete;
+      }
+
+      .mini-cart[open] {
+        display: flex;
+        flex-direction: column;
+        transform: none;
+      }
+
+      .mini-cart::backdrop {
+        background: rgb(29 37 33 / 0%);
+        transition:
+          background 0.32s,
+          overlay 0.32s allow-discrete,
+          display 0.32s allow-discrete;
+      }
+
+      .mini-cart[open]::backdrop {
+        background: rgb(29 37 33 / 45%);
+      }
+
+      @starting-style {
+        .mini-cart[open] {
+          transform: translateX(100%);
+        }
+
+        .mini-cart[open]::backdrop {
+          background: rgb(29 37 33 / 0%);
+        }
+      }
+
+      .mini-cart-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 14px 14px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .pill {
+        margin-left: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand-strong);
+        font: 600 12px/1.5 ui-sans-serif, system-ui, sans-serif;
+        vertical-align: 3px;
+      }
+
+      .icon-button {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .icon-button:hover {
+        background: rgb(29 37 33 / 6%);
+      }
+
+      .mini-cart-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 16px 20px;
+      }
+
+      .hint {
+        margin: 0 0 14px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .empty {
+        margin: 0;
+        padding: 18px;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        font-size: 13px;
+        color: var(--subtle);
+        text-align: center;
+      }
+
+      .adds,
+      .items {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .add {
+        margin-bottom: 16px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .add-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+        background: var(--bg);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .add-head strong {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .item {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .item-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .item-top span:last-child {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .item-meta {
+        margin: 2px 0 6px;
+        font-size: 12px;
+        color: var(--subtle);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .props {
+        display: grid;
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        gap: 3px 10px;
+        margin: 0;
+        font-size: 12px;
+      }
+
+      .props dt {
+        color: var(--muted);
+      }
+
+      .props dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .props .is-hidden {
+        color: var(--hidden-ink);
+      }
+
+      .props dt.is-hidden {
+        font-family: var(--mono);
+      }
+
+      .tag {
+        margin-left: 4px;
+        padding: 0 5px;
+        border-radius: 4px;
+        background: var(--hidden-bg);
+        font: 600 10px/16px ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .props a {
+        color: var(--brand);
+        font-weight: 600;
+      }
+
+      .add-foot {
+        padding: 8px 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      summary {
+        padding: 8px 12px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      pre {
+        max-height: 280px;
+        margin: 0 12px 12px;
+        padding: 10px;
+        overflow: auto;
+        border-radius: 8px;
+        background: var(--ink);
+        color: #e8efe9;
+        font: 11px/1.5 var(--mono);
+      }
+
+      .mini-cart-foot {
+        display: grid;
+        gap: 10px;
+        padding: 16px 20px 20px;
+        border-top: 1px solid var(--line);
+      }
+
+      .subtotal {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .subtotal strong {
+        font: 700 22px/1.2 var(--serif);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .checkout {
+        height: 46px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--brand);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .checkout:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .foot-note {
+        margin: 0;
+        font-size: 12px;
+        color: var(--subtle);
+        text-align: center;
+      }
+
+      @media (max-width: 960px) {
+        .behind {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 760px) {
+        .container {
+          padding: 0 16px;
+        }
+
+        .header-inner {
+          gap: 16px;
+        }
+
+        .main-nav {
+          display: none;
+        }
+
+        .product-intro {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .configurator-card {
+          margin: 0 -16px;
+          border-right: 0;
+          border-left: 0;
+          border-radius: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .is-updated {
+          animation: none;
+        }
+
+        .mini-cart,
+        .mini-cart::backdrop {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#configurator">Skip to the configurator</a>
+    <p class="announcement">
+      Demo storefront of a fictional store · the configurator below is embedded with <code>embed.js</code>
+    </p>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href="#top">
+          <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 4 3 26h26L16 4Z" fill="#2d5a45" />
+            <path d="M16 12 10 26h12l-6-14Z" fill="#e7efe9" />
+          </svg>
+          <span>Northwind<small>Outdoor Supply</small></span>
+        </a>
+        <nav class="main-nav" aria-label="Main">
+          <a href="#top">Shelters</a>
+          <a href="#top" aria-current="page">Canopies</a>
+          <a href="#top">Accessories</a>
+          <a href="#top">Support</a>
+        </nav>
+        <button
+          class="cart-button"
+          id="cart-button"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="mini-cart"
+          aria-label="Cart, 0 items"
+        >
+          Cart <span class="cart-count" id="cart-count" aria-hidden="true">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="#top">Home</a></li>
+          <li><a href="#top">Canopies</a></li>
+          <li aria-current="page">Custom Canopy Tent</li>
+        </ol>
+      </nav>
+
+      <section class="product-intro" aria-labelledby="product-title">
+        <div>
+          <p class="eyebrow">Made to order · ships in 5 business days</p>
+          <h1 id="product-title">Custom Canopy Tent</h1>
+          <p class="lead">
+            Put your logo, colours and message on every roof peak and valance. Design it in 3D below and we
+            print exactly what you see, edge to edge.
+          </p>
+          <ul class="perks">
+            <li>Full-colour dye-sublimation</li>
+            <li>Aluminium hex frame option</li>
+            <li>Free production proof</li>
+          </ul>
+        </div>
+        <div class="price-card" id="price-card">
+          <span class="price-label">Your price</span>
+          <strong class="price" id="live-price" aria-live="polite">—</strong>
+          <span class="price-note" id="price-note">Loading the configurator…</span>
+        </div>
+      </section>
+
+      <section id="configurator" class="configurator-card" aria-label="Design your tent" tabindex="-1">
+        <div
+          data-canopy-configurator
+          data-product="canopy-tent"
+          data-demo-cart="true"
+          data-after-add="event"
+        ></div>
+      </section>
+
+      <section class="behind" aria-labelledby="behind-title">
+        <div>
+          <h2 id="behind-title">Behind the scenes</h2>
+          <ol class="steps">
+            <li>
+              <strong>Embed.</strong> <code>embed.js</code> turns <code>&lt;div data-canopy-configurator&gt;</code>
+              into an iframe and resizes it to the configurator's content.
+            </li>
+            <li>
+              <strong>Price.</strong> Every new quote arrives as a <code>canopy-configurator:price</code> event; the
+              price above follows it.
+            </li>
+            <li>
+              <strong>Add to cart.</strong> The configurator hands its cart lines to this page, which posts them to
+              Shopify's <code>/cart/add.js</code> (simulated here by <code>data-demo-cart="true"</code>) and opens
+              its own cart.
+            </li>
+          </ol>
+        </div>
+        <section class="card" aria-labelledby="log-title">
+          <h3 id="log-title">Events from the configurator</h3>
+          <p class="log-empty" id="log-empty">Waiting for the configurator…</p>
+          <ol class="log-list" id="event-log"></ol>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">© Northwind Outdoor Supply. A fictional store that demonstrates embedding the configurator.</div>
+    </footer>
+
+    <dialog class="mini-cart" id="mini-cart" aria-labelledby="mini-cart-title" aria-describedby="mini-cart-hint">
+      <div class="mini-cart-head">
+        <h2 id="mini-cart-title">Your cart <span class="pill">Demo</span></h2>
+        <button class="icon-button" type="button" data-close-cart aria-label="Close cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="mini-cart-body">
+        <p class="hint" id="mini-cart-hint">
+          Filled by <code>embed.js</code>: the line items the configurator handed over, exactly as this page posted
+          them to <code>/cart/add.js</code>. Properties starting with <code>_</code> are hidden from shoppers.
+        </p>
+        <p class="empty" id="cart-empty">Your cart is empty. Design your tent and press <strong>Add to cart</strong>.</p>
+        <ol class="adds" id="cart-adds"></ol>
+      </div>
+      <div class="mini-cart-foot">
+        <div class="subtotal"><span>Subtotal</span><strong id="cart-subtotal">$0.00</strong></div>
+        <button class="checkout" type="button" disabled aria-describedby="checkout-note">Check out</button>
+        <p class="foot-note" id="checkout-note">Checkout is disabled in this demo store.</p>
+      </div>
+    </dialog>
+
+    <script src="/embed.js" async></script>
+    <script>
+      // The theme side of the integration: it only listens to the events embed.js dispatches.
+      (function () {
+        'use strict';
+
+        const container = document.querySelector('[data-canopy-configurator]');
+        const priceCard = document.getElementById('price-card');
+        const livePrice = document.getElementById('live-price');
+        const priceNote = document.getElementById('price-note');
+        const cartButton = document.getElementById('cart-button');
+        const cartCount = document.getElementById('cart-count');
+        const miniCart = document.getElementById('mini-cart');
+        const cartEmpty = document.getElementById('cart-empty');
+        const cartAdds = document.getElementById('cart-adds');
+        const cartSubtotal = document.getElementById('cart-subtotal');
+        const eventLog = document.getElementById('event-log');
+        const logEmpty = document.getElementById('log-empty');
+        const LOG_LIMIT = 12;
+        const cart = { items: 0, subtotal: 0, currency: 'USD' };
+
+        function money(cents, currency) {
+          const format = new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD' });
+          return format.format(cents / 100);
+        }
+
+        /** Builds an element; text is always set as text, never parsed as HTML. */
+        function el(tag, className, text) {
+          const node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text !== undefined) node.textContent = text;
+          return node;
+        }
+
+        function flash(node) {
+          node.classList.remove('is-updated');
+          void node.offsetWidth; // restart the animation
+          node.classList.add('is-updated');
+        }
+
+        function log(name, summary) {
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const entry = el('li');
+          entry.append(el('span', 'log-time', time), el('code', '', name), el('span', 'log-summary', summary));
+          eventLog.prepend(entry);
+          logEmpty.hidden = true;
+          while (eventLog.children.length > LOG_LIMIT) eventLog.lastElementChild.remove();
+        }
+
+        // Cart drawer ---------------------------------------------------------------------
+        function openCart() {
+          if (!miniCart.open) miniCart.showModal();
+        }
+
+        cartButton.addEventListener('click', openCart);
+        miniCart.querySelector('[data-close-cart]').addEventListener('click', () => miniCart.close());
+        // Clicks on the backdrop target the dialog itself; clicks on its content never do.
+        miniCart.addEventListener('click', (event) => {
+          if (event.target === miniCart) miniCart.close();
+        });
+
+        function propertyValue(value) {
+          if (!/^(https?:|blob:)/.test(value)) return document.createTextNode(value);
+          const link = el('a', '', value.startsWith('blob:') ? 'Open file' : value);
+          link.href = value;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          return link;
+        }
+
+        /** One line item: what Shopify receives (variant, quantity, properties) plus the preview title and price. */
+        function renderItem(item, line, currency) {
+          const row = el('li', 'item');
+          const top = el('div', 'item-top');
+          const linePrice = line.unitAmount === undefined ? '' : money(line.unitAmount * item.quantity, currency);
+          top.append(el('span', '', line.title || 'Variant ' + item.id), el('span', '', linePrice));
+          const meta = el('p', 'item-meta', 'Variant ' + item.id + ' · Qty ' + item.quantity);
+          const props = el('dl', 'props');
+          Object.keys(item.properties).forEach((key) => {
+            const hidden = key.startsWith('_');
+            const term = el('dt', hidden ? 'is-hidden' : '', key);
+            if (hidden) term.append(el('span', 'tag', 'hidden'));
+            const value = el('dd', hidden ? 'is-hidden' : '');
+            value.append(propertyValue(item.properties[key]));
+            props.append(term, value);
+          });
+          row.append(top, meta, props);
+          return row;
+        }
+
+        function renderAdd(detail) {
+          const { request, shopify, response } = detail;
+          const card = el('li', 'add');
+          const head = el('div', 'add-head');
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          head.append(el('span', '', 'Design ' + request.configurationId + ' · ' + time));
+          head.append(el('strong', '', money(request.total, request.currency)));
+
+          const items = el('ul', 'items');
+          shopify.items.forEach((item, index) => items.append(renderItem(item, request.lines[index] || {}, request.currency)));
+
+          const added = (response.items || []).length;
+          const answer = el('p', 'add-foot', 'Cart answered: ' + response.message + ' · ' + added + ' line items');
+          const body = el('details');
+          body.append(el('summary', '', 'POST /cart/add.js body'), el('pre', '', JSON.stringify(shopify, null, 2)));
+          card.append(head, items, answer, body);
+          cartAdds.prepend(card);
+          cartEmpty.hidden = true;
+        }
+
+        /** Tents and accessories. Print-fee units only carry the surcharges, so the badge skips them. */
+        function countItems(items) {
+          return items
+            .filter((item) => item.properties._line_role !== 'customization-fee')
+            .reduce((count, item) => count + item.quantity, 0);
+        }
+
+        function lineTotal(lines) {
+          return lines.reduce((total, line) => total + (line.unitAmount || 0) * line.quantity, 0);
+        }
+
+        // Events from embed.js -------------------------------------------------------------
+        container.addEventListener('canopy-configurator:ready', (event) => {
+          priceNote.textContent = 'Getting your price…';
+          log('ready', 'Configurator loaded (' + event.detail.productId + ')');
+        });
+
+        container.addEventListener('canopy-configurator:price', (event) => {
+          const { total, currency, quoteId } = event.detail;
+          livePrice.textContent = money(total, currency);
+          priceNote.textContent = 'Live quote ' + quoteId;
+          flash(priceCard);
+          log('price', money(total, currency) + ' · ' + quoteId);
+        });
+
+        container.addEventListener('canopy-configurator:added', (event) => {
+          const { request, shopify } = event.detail;
+          renderAdd(event.detail);
+          cart.items += countItems(shopify.items);
+          cart.subtotal += lineTotal(request.lines);
+          cart.currency = request.currency;
+          cartCount.textContent = String(cart.items);
+          cartButton.setAttribute('aria-label', 'Cart, ' + cart.items + (cart.items === 1 ? ' item' : ' items'));
+          cartSubtotal.textContent = money(cart.subtotal, cart.currency);
+          flash(cartCount);
+          log('added', shopify.items.length + ' line items · ' + money(request.total, request.currency));
+          openCart();
+        });
+
+        // Shows the auto-resize at work: embed.js sizes the iframe to the configurator's content.
+        function watchFrameHeight(iframe) {
+          let height = 0;
+          new ResizeObserver(() => {
+            const next = Math.round(iframe.getBoundingClientRect().height);
+            if (height && next !== height) log('resize', 'iframe height ' + height + ' → ' + next + ' px');
+            height = next;
+          }).observe(iframe);
+        }
+
+        const mounted = container.querySelector('iframe');
+        if (mounted) watchFrameHeight(mounted);
+        else {
+          const observer = new MutationObserver(() => {
+            const iframe = container.querySelector('iframe');
+            if (!iframe) return;
+            observer.disconnect();
+            watchFrameHeight(iframe);
+          });
+          observer.observe(container, { childList: true });
+        }
+      })();
+    </script>
+  </body>
+</html>
